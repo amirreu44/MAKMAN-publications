@@ -1,12 +1,13 @@
 import type {PDFDocumentProxy,RenderTask} from 'pdfjs-dist';
 import {base,node,button,type Publication,type Settings} from './shared';
+import {createPageTurn,type PageTurn} from './page-turn';
 
 export class Viewer{
  root=node('section',{class:'reader','aria-label':'PDF viewer'}); space=node('div',{class:'paper-space'}); frame=node('div',{class:'page-frame'}); message=node('div',{class:'reading-status',role:'status'});
  controls=node('nav',{class:'viewer-controls','aria-label':'Document controls'});pageInput=node('input',{type:'number',min:1,value:'1','aria-label':'Page number'});count=node('span',{class:'count'},'/ —');
  previous=button('Previous page','←',()=>this.go(this.page-1));next=button('Next page','→',()=>this.go(this.page+1));zoomLabel=node('span',{class:'count'},'100%');
  pdf?:PDFDocumentProxy;page=1;zoom=1;fit='page';generation=0;disposed=false;tasks=new Set<RenderTask>();listeners:(()=>void)[]=[];observer?:ResizeObserver;intersection?:IntersectionObserver;thumbObserver?:IntersectionObserver;timer?:number;paused=false;rendering=false;thumbHost?:HTMLElement;
- settings:Settings;publication:Publication;outgoing?:HTMLElement;pageSizes=new Map<number,{width:number;height:number}>();
+ settings:Settings;publication:Publication;outgoing?:HTMLElement;turn?:PageTurn;displayedPage=0;pageSizes=new Map<number,{width:number;height:number}>();
  constructor(publication:Publication,settings:Settings){
   this.publication=publication;this.settings=settings;this.root.style.setProperty('--paper-space',settings.background);this.root.style.setProperty('--controls',settings.navigation);
   this.space.append(this.frame,this.message);this.root.append(this.space,this.controls);
@@ -23,7 +24,7 @@ export class Viewer{
   let touch:{x:number;y:number}|undefined;
   this.space.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&this.zoom<=1&&settings.mode==='paged')touch={x:e.clientX,y:e.clientY};});
   this.space.addEventListener('pointerup',e=>{if(!touch)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;touch=undefined;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4)this.go(this.page+(dx<0?1:-1));});this.space.addEventListener('pointercancel',()=>{touch=undefined;});
-  this.observer=new ResizeObserver(()=>{clearTimeout(resize);resize=window.setTimeout(()=>{if(this.pdf)void this.render();},100);});let resize=0;this.observer.observe(this.space);this.listeners.push(()=>clearTimeout(resize));
+  let lastSize:{width:number;height:number}|undefined;this.observer=new ResizeObserver(()=>{const size={width:this.space.clientWidth,height:this.space.clientHeight};if(!lastSize){lastSize=size;return;}if(size.width===lastSize.width&&size.height===lastSize.height)return;lastSize=size;clearTimeout(resize);resize=window.setTimeout(()=>{if(this.pdf)void this.render();},100);});let resize=0;this.observer.observe(this.space);this.listeners.push(()=>clearTimeout(resize));
  }
  async load(){
   try{const engine=await import('pdfjs-dist');if(this.disposed)return;const assets=base+'pdfjs/';engine.GlobalWorkerOptions.workerSrc=assets+'pdf.worker.min.mjs';
@@ -48,10 +49,13 @@ export class Viewer{
   const spread=this.settings.spread&&this.space.clientWidth>=900&&this.page<this.pdf.numPages,amount=spread?2:1;
   const padding=this.space.clientWidth<=700?24:56,width=Math.max(120,(this.space.clientWidth-padding)/amount),height=Math.max(100,this.space.clientHeight-padding);
   try{const canvases=[];for(let i=0;i<amount;i++)canvases.push(await this.canvas(this.page+i,width,height));if(generation!==this.generation||this.disposed){canvases.forEach(c=>{c.width=0;c.height=0;});return;}
-   this.clearOutgoing();const old=Array.from(this.frame.querySelectorAll('canvas'));this.frame.className='page-frame';this.frame.replaceChildren(...canvases);this.message.textContent='';this.updateControls();
-   const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:this.settings.speed;
-   if(duration&&this.settings.animation!=='none')for(const canvas of canvases){const keyframes=this.settings.animation==='slide'?[{opacity:0,transform:'translateX(24px)'},{opacity:1,transform:'translateX(0)'}]:this.settings.animation==='flip'?[{opacity:.35,transform:'perspective(1400px) rotateY(-16deg)',transformOrigin:'left center'},{opacity:1,transform:'perspective(1400px) rotateY(0deg)',transformOrigin:'left center'}]:[{opacity:0},{opacity:1}];canvas.animate(keyframes,{duration,easing:'cubic-bezier(.2,.6,.3,1)'});}
-   if(duration&&this.settings.animation!=='none'&&old.length){const outgoing=node('div',{class:'transition-out'},...old);this.outgoing=outgoing;this.frame.append(outgoing);outgoing.animate([{opacity:1},{opacity:0}],{duration,easing:'ease-out'}).onfinish=()=>{for(const canvas of old){canvas.width=0;canvas.height=0;}outgoing.remove();if(this.outgoing===outgoing)this.outgoing=undefined;};}else for(const canvas of old){canvas.width=0;canvas.height=0;}this.root.dataset.animation=this.settings.animation;
+   this.clearOutgoing();const old=Array.from(this.frame.querySelectorAll('canvas')),changed=this.displayedPage!==0&&this.displayedPage!==this.page,direction=this.page>this.displayedPage?1:-1;this.frame.className='page-frame';this.frame.replaceChildren(...canvases);this.message.textContent='';this.updateControls();
+   const duration=matchMedia('(prefers-reduced-motion: reduce)').matches||!changed?0:this.settings.speed;
+   if(duration&&this.settings.animation==='flip'&&old.length){this.turn=createPageTurn(old,canvases,direction,duration,this.settings.background);this.frame.append(this.turn.element);for(const canvas of old){canvas.width=0;canvas.height=0;}}
+   else{
+    if(duration&&this.settings.animation!=='none')for(const canvas of canvases){const keyframes=this.settings.animation==='slide'?[{opacity:0,transform:`translateX(${direction*24}px)`},{opacity:1,transform:'translateX(0)'}]:[{opacity:0},{opacity:1}];canvas.animate(keyframes,{duration,easing:'cubic-bezier(.2,.6,.3,1)'});}
+    if(duration&&this.settings.animation!=='none'&&old.length){const outgoing=node('div',{class:'transition-out'},...old);this.outgoing=outgoing;this.frame.append(outgoing);outgoing.animate([{opacity:1},{opacity:0}],{duration,easing:'ease-out'}).onfinish=()=>{for(const canvas of old){canvas.width=0;canvas.height=0;}outgoing.remove();if(this.outgoing===outgoing)this.outgoing=undefined;};}else for(const canvas of old){canvas.width=0;canvas.height=0;}
+   }this.displayedPage=this.page;this.root.dataset.animation=this.settings.animation;
    this.space.scrollTo({left:0,top:0});
   }catch(error){if((error as Error).name!=='RenderingCancelledException'&&generation===this.generation)this.message.textContent='Could not render this page. Try another page or the original PDF.';}
   finally{if(generation===this.generation)this.rendering=false;}
@@ -68,6 +72,6 @@ export class Viewer{
   this.thumbObserver=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){this.thumbObserver!.unobserve(entry.target);const target=entry.target as HTMLElement,n=Number(target.dataset.page);void(async()=>{try{const page=await this.pdf!.getPage(n),v=page.getViewport({scale:1}),canvas=node('canvas');const viewport=page.getViewport({scale:90/v.width});canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);const task=page.render({canvas,viewport});this.tasks.add(task);try{await task.promise;}finally{this.tasks.delete(task);}if(!this.disposed&&host.isConnected)target.prepend(canvas);}catch{/* Thumbnail failure does not interrupt reading. */}})();}},{root:host,rootMargin:'60px'});
   for(let n=1;n<=this.pdf.numPages;n++){const item=button(`Go to page ${n}`,String(n),()=>this.go(n));item.dataset.page=String(n);host.append(item);this.thumbObserver.observe(item);}
  }
- clearOutgoing(){if(this.outgoing){for(const canvas of this.outgoing.querySelectorAll('canvas')){canvas.width=0;canvas.height=0;}this.outgoing.remove();this.outgoing=undefined;}}
+ clearOutgoing(){this.turn?.destroy();this.turn=undefined;if(this.outgoing){for(const canvas of this.outgoing.querySelectorAll('canvas')){canvas.width=0;canvas.height=0;}this.outgoing.remove();this.outgoing=undefined;}}
  destroy(){this.disposed=true;this.generation++;this.clearOutgoing();this.observer?.disconnect();this.intersection?.disconnect();this.thumbObserver?.disconnect();clearInterval(this.timer);for(const task of this.tasks)task.cancel();for(const cleanup of this.listeners)cleanup();for(const canvas of this.root.querySelectorAll('canvas')){canvas.width=0;canvas.height=0;}this.root.remove();}
 }
