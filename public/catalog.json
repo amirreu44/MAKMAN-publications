@@ -1,5 +1,5 @@
 {
-  "version": 1797427663788,
+  "version": 1797427895399,
   "defaults": {
     "animation": "fade",
     "speed": 420,
@@ -22,6 +22,7 @@
       "blob": "00e73042d0f20f7ac77eba5c525059cb2707a4c0b2e189936c90c78dc198ca03.pdf",
       "settings": {},
       "createdAt": "2026-12-16T13:09:29.437Z",
+      "everPublished": true,
       "file": "media/00e73042d0f20f7ac77eba5c525059cb2707a4c0b2e189936c90c78dc198ca03.pdf"
     },
     {
@@ -36,6 +37,7 @@
         "listed": false
       },
       "createdAt": "2026-12-16T13:16:21.495Z",
+      "everPublished": true,
       "file": "media/00e73042d0f20f7ac77eba5c525059cb2707a4c0b2e189936c90c78dc198ca03.pdf"
     },
     {
@@ -50,6 +52,7 @@
         "listed": false
       },
       "createdAt": "2026-12-16T13:16:21.520Z",
+      "everPublished": true,
       "file": "media/00e73042d0f20f7ac77eba5c525059cb2707a4c0b2e189936c90c78dc198ca03.pdf"
     }
   ]
