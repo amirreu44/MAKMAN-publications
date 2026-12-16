@@ -6,6 +6,6 @@ export function github(config,root=process.cwd()){
  const api=async(route,method='GET',body)=>{
   if(!token){const credential=execFileSync('git',['credential','fill'],{cwd:root,env,input:'protocol=https\nhost=github.com\npath='+config.owner+'/'+config.repository+'.git\n\n',encoding:'utf8',stdio:['pipe','pipe','ignore'],timeout:15000});token=credential.split(/\r?\n/).find(line=>line.startsWith('password='))?.slice(9);if(!token)throw Error('Sign in to GitHub with Git Credential Manager on this computer first.');}
   const response=await fetch('https://api.github.com'+route,{method,redirect:'error',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10','Content-Type':'application/json'},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(20000)});
-  const data=response.status===204?null:await response.json();if(!response.ok)throw Object.assign(Error('GitHub '+response.status+': '+(data?.message??'Request failed')),{status:response.status});return data;
+  const data=response.status===204?null:await response.json();if(!response.ok)throw Object.assign(Error('GitHub '+method+' '+route+' ('+response.status+'): '+(data?.message??'Request failed')),{status:response.status});return data;
  };return{api,git};
 }

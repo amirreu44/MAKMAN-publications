@@ -1,5 +1,6 @@
 import fs from'node:fs/promises';import path from'node:path';import{spawn}from'node:child_process';import{github}from'./github.mjs';import{atomic,sha}from'./store.mjs';
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+export const publicationRun=(runs,revision)=>runs.workflow_runs.find(r=>r.head_sha===revision&&r.path==='.github/workflows/pages.yml');
 export async function publish(store,config,request,update){
  const root=store.root,{git,api}=github(config,root),repo='/repos/'+config.owner+'/'+config.repository;
  const account=await api('/user');if(account.login!==config.owner)throw Error('Sign in as '+config.owner+' to publish.');
@@ -24,7 +25,7 @@ export async function publish(store,config,request,update){
  git(['add','--','public/catalog.json','public/media']);if(git(['diff','--cached','--name-only']))git(['-c','user.name='+config.owner,'-c','user.email='+config.owner+'@users.noreply.github.com','commit','-m','Publish selected MAKMAN publications']);
  const revision=git(['rev-parse','HEAD']);git(['push','-u','origin','main']);await update({state:'deploying',message:'GitHub is deploying. Success is only confirmed after live verification.',revision});
  const deadline=Date.now()+12*60_000;let run;
- while(Date.now()<deadline){const runs=await api(repo+'/actions/workflows/pages.yml/runs?per_page=30');run=runs.workflow_runs.find(r=>r.head_sha===revision);if(run?.status==='completed'){if(run.conclusion!=='success')throw Error('Deployment '+run.conclusion+'. '+run.html_url);break;}await delay(5000);}
+ while(Date.now()<deadline){let runs;try{runs=await api(repo+'/actions/runs?per_page=30');}catch(error){if(error.status!==404)throw error;await delay(5000);continue;}run=publicationRun(runs,revision);if(run?.status==='completed'){if(run.conclusion!=='success')throw Error('Deployment '+run.conclusion+'. '+run.html_url);break;}await delay(5000);}
  if(run?.conclusion!=='success')throw Error('Deployment is still pending. Files and backups are safe; inspect GitHub Actions.');
  let receipt;for(let i=0;i<20;i++){try{const response=await fetch(config.url+'receipt.json?verify='+revision,{cache:'no-store',signal:AbortSignal.timeout(15000)});const value=await response.json();if(response.ok&&value.sourceRevision===revision&&Array.isArray(value.files)&&sha(Buffer.from(JSON.stringify(value.files)))===value.digest){receipt=value;break;}}catch{}await delay(3000);}
  if(!receipt)throw Error('The latest deployment could not be verified live.');
