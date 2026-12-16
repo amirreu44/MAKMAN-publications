@@ -6,7 +6,7 @@ export class Viewer{
  controls=node('nav',{class:'viewer-controls','aria-label':'Document controls'});pageInput=node('input',{type:'number',min:1,value:'1','aria-label':'Page number'});count=node('span',{class:'count'},'/ —');
  previous=button('Previous page','←',()=>this.go(this.page-1));next=button('Next page','→',()=>this.go(this.page+1));zoomLabel=node('span',{class:'count'},'100%');
  pdf?:PDFDocumentProxy;page=1;zoom=1;fit='page';generation=0;disposed=false;tasks=new Set<RenderTask>();listeners:(()=>void)[]=[];observer?:ResizeObserver;intersection?:IntersectionObserver;thumbObserver?:IntersectionObserver;timer?:number;paused=false;rendering=false;thumbHost?:HTMLElement;
- settings:Settings;publication:Publication;outgoing?:HTMLElement;
+ settings:Settings;publication:Publication;outgoing?:HTMLElement;pageSizes=new Map<number,{width:number;height:number}>();
  constructor(publication:Publication,settings:Settings){
   this.publication=publication;this.settings=settings;this.root.style.setProperty('--paper-space',settings.background);this.root.style.setProperty('--controls',settings.navigation);
   this.space.append(this.frame,this.message);this.root.append(this.space,this.controls);
@@ -36,7 +36,7 @@ export class Viewer{
  setZoom(value:number){this.paused=true;this.zoom=Math.min(4,Math.max(.5,value));void this.render();}
  updateControls(){this.previous.disabled=!this.pdf||this.page<=1;this.next.disabled=!this.pdf||this.page>=this.pdf.numPages;if(document.activeElement!==this.pageInput)this.pageInput.value=String(this.page);this.zoomLabel.textContent=Math.round(this.zoom*100)+'%';this.root.dataset.page=String(this.page);}
  async canvas(pageNumber:number,width:number,height:number,fit=this.fit){
-  const pdfPage=await this.pdf!.getPage(pageNumber),natural=pdfPage.getViewport({scale:1});
+  const pdfPage=await this.pdf!.getPage(pageNumber),natural=pdfPage.getViewport({scale:1});this.pageSizes.set(pageNumber,{width:natural.width,height:natural.height});
   const cssScale=Math.max(.05,(fit==='width'?width/natural.width:Math.min(width/natural.width,height/natural.height))*this.zoom);
   const outputScale=Math.min(cssScale*(devicePixelRatio||1),Math.sqrt(12_000_000/(natural.width*natural.height)));
   const viewport=pdfPage.getViewport({scale:outputScale}),canvas=node('canvas',{'aria-label':`Page ${pageNumber}`,role:'img'});canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);canvas.style.width=natural.width*cssScale+'px';canvas.style.height=natural.height*cssScale+'px';
@@ -59,8 +59,8 @@ export class Viewer{
  async renderScroll(){
   if(!this.pdf)return;const generation=++this.generation;this.intersection?.disconnect();for(const task of this.tasks)task.cancel();this.frame.replaceChildren();this.frame.className='scroll-stack';
   const first=await this.pdf.getPage(1);if(generation!==this.generation)return;const ratio=first.getViewport({scale:1});const width=Math.max(100,this.space.clientWidth-48);const active=new Set<number>();
-  this.intersection=new IntersectionObserver(entries=>{for(const entry of entries){const target=entry.target as HTMLElement,n=Number(target.dataset.page);if(entry.isIntersecting){if(active.has(n))continue;active.add(n);void this.canvas(n,width,Infinity,'width').then(canvas=>{if(generation===this.generation&&active.has(n)&&!this.disposed){target.style.height='auto';target.replaceChildren(canvas);}else{canvas.width=0;canvas.height=0;}}).catch(()=>{});}else{active.delete(n);for(const c of target.querySelectorAll('canvas')){c.width=0;c.height=0;}target.replaceChildren();target.style.height=Math.round(width*ratio.height/ratio.width*this.zoom)+'px';}}},{root:this.space,rootMargin:'600px'});
-  for(let n=1;n<=this.pdf.numPages;n++){const item=node('section',{class:'scroll-page','aria-label':`Page ${n}`});item.dataset.page=String(n);item.style.width=width*this.zoom+'px';item.style.height=Math.round(width*ratio.height/ratio.width*this.zoom)+'px';this.frame.append(item);this.intersection.observe(item);}
+  this.intersection=new IntersectionObserver(entries=>{for(const entry of entries){const target=entry.target as HTMLElement,n=Number(target.dataset.page);if(entry.isIntersecting){if(active.has(n))continue;active.add(n);void this.canvas(n,width,Infinity,'width').then(canvas=>{if(generation===this.generation&&active.has(n)&&!this.disposed){target.dataset.renderedHeight=canvas.style.height;target.style.height=canvas.style.height;target.replaceChildren(canvas);}else{canvas.width=0;canvas.height=0;}}).catch(()=>{});}else{active.delete(n);for(const c of target.querySelectorAll('canvas')){c.width=0;c.height=0;}target.replaceChildren();target.style.height=target.dataset.renderedHeight??Math.round(width*ratio.height/ratio.width*this.zoom)+'px';}}},{root:this.space,rootMargin:'600px'});
+  for(let n=1;n<=this.pdf.numPages;n++){const item=node('section',{class:'scroll-page','aria-label':`Page ${n}`}),size=this.pageSizes.get(n)??ratio;item.dataset.page=String(n);item.style.width=width*this.zoom+'px';item.style.height=Math.round(width*size.height/size.width*this.zoom)+'px';item.dataset.renderedHeight=item.style.height;this.frame.append(item);this.intersection.observe(item);}
   this.message.textContent='';this.updateControls();
  }
  async thumbnails(host:HTMLElement){
