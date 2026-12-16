@@ -83,5 +83,5 @@ function render(){
  if(state.status.deployment)main.append(node('a',{href:state.status.deployment,target:'_blank',class:'small-note'},'Verified deployment ↗'));
  app.replaceChildren(main);
 }
-async function start(){try{const token=new URLSearchParams(location.hash.slice(1)).get('unlock');if(token){history.replaceState(null,'',location.pathname);await api('session','POST',{token});}await load();if(['building','deploying'].includes(state.status.state)){busy=true;render();poll();}}catch(e){locked((e as Error).message);}}
+async function start(){if(!['localhost','127.0.0.1'].includes(location.hostname)){locked('Start the local manager on your computer to upload and publish PDFs.');return;}try{const token=new URLSearchParams(location.hash.slice(1)).get('unlock');if(token){history.replaceState(null,'',location.pathname);await api('session','POST',{token});}await load();if(['building','deploying'].includes(state.status.state)){busy=true;render();poll();}}catch(e){locked((e as Error).message);}}
 void start();

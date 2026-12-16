@@ -9,7 +9,7 @@ try{
  // Real UI multi-upload with automatic naming and immutable server storage.
  await page.locator('#upload-file').setInputFiles(['portrait','square','mixed'].map(name=>root+'/.local/fixtures/'+name+'.pdf'));
  await page.getByRole('button',{name:'Preview mixed',exact:true}).waitFor();
- let state=await(await context.request.get('http://127.0.0.1:4181/api/state')).json();assert.equal(state.documents.filter(p=>!p.deleted).length,4);assert.equal(state.published.publications.length,0);
+ let state=await(await context.request.get('http://127.0.0.1:4181/api/state')).json();assert.equal(state.documents.filter(p=>!p.deleted).length,initial.documents.filter(p=>!p.deleted).length+3);assert.equal(state.published.publications.length,0);
  const reader=await context.newPage();reader.on('pageerror',e=>errors.push(e.message));
  const results=[];
  for(const [width,height]of [[1920,1080],[1366,768],[768,1024],[390,844]]){
@@ -20,6 +20,7 @@ try{
   state=await(await context.request.get('http://127.0.0.1:4181/api/state')).json();const response=await context.request.put('http://127.0.0.1:4181/api/state',{headers:{Origin:'http://127.0.0.1:4181'},data:{revision:state.revision,id:original.id,patch:{settings:{animation}}}});assert.equal(response.status(),200);
   await reader.goto(base+'?draft='+original.id);await reader.locator('.reader[data-page="1"]').waitFor();await reader.getByRole('button',{name:'Next page',exact:true}).click();await reader.locator('.reader[data-page="2"]').waitFor();assert.equal(await reader.locator('.reader').getAttribute('data-animation'),animation);await reader.screenshot({path:'.local/animation-'+animation+'.png'});
  }
+ await reader.goto(base+'?draft='+original.id);await reader.locator('.reader[data-page="1"]').waitFor();await reader.getByRole('button',{name:'Open publications',exact:true}).click();await reader.getByRole('link',{name:'mixed',exact:true}).click();await reader.locator('.reader[data-page="1"]').waitFor();assert.equal(await reader.locator('.count').first().innerText(),'/ 3');
  // Different page proportions, direct selection, fit/zoom, thumbnails and fullscreen.
  for(const document of state.documents.filter(p=>p.id!==original.id&&!p.deleted)){
   console.log('Checking fixture:',document.title);await reader.goto(base+'?draft='+document.id);await reader.locator('.reader[data-page="1"]').waitFor();await reader.getByLabel('Page number',{exact:true}).fill('2');await reader.getByLabel('Page number',{exact:true}).press('Enter');await reader.locator('.reader[data-page="2"]').waitFor();

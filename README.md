@@ -57,7 +57,7 @@ To recover a draft, stop the manager, preserve the current `.local/state.json`, 
 
 The independent free GitHub Pages workflow builds this repository and deploys only `dist/`. Direct publication URLs are generated as real static directories. The manager admits PDFs up to 95 MiB and limits the active library to 850 MiB, below GitHub's ordinary per-file and published-site limits. Artwork is never silently compressed. Files above 25 MiB display a Cloudflare compatibility notice.
 
-Cloudflare Pages is an optional future host: build command `npm run build`, output `dist`, and `PUBLIC_BASE=/` for a root-domain deployment. A Cloudflare account/project connection is not configured here. Cloudflare Pages currently limits each asset to 25 MiB; using larger PDFs there would require separate storage/configuration. No paid service, subscription, new account or domain is required for the present deployment.
+Cloudflare Pages is an optional future host: build command `npm run build`, output `dist`, and `PUBLIC_BASE=/` for a root-domain deployment. Update `base` and `url` in `config.json` together when changing hosts. A Cloudflare account/project connection is not configured here. Cloudflare Pages currently limits each asset to 25 MiB; using larger PDFs there would require separate storage/configuration. No paid service, subscription, new account or domain is required for the present deployment.
 
 References: [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), [Cloudflare Pages limits](https://developers.cloudflare.com/pages/platform/limits/).
 
