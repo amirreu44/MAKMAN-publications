@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -30,6 +31,28 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      - name: Wait for the Pages artifact metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'JS'
+          const url=process.env.GITHUB_API_URL+'/repos/'+process.env.GITHUB_REPOSITORY+'/actions/runs/'+process.env.GITHUB_RUN_ID+'/artifacts';
+          let ready=false;
+          for(let i=0;i<30;i++){
+            const response=await fetch(url,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json'}});
+            if(!response.ok)throw Error('Could not read Pages artifact metadata: '+response.status);
+            const data=await response.json();
+            if(data.artifacts.some(item=>item.name==='github-pages'&&!item.expired)){ready=true;break;}
+            await new Promise(resolve=>setTimeout(resolve,2000));
+          }
+          if(!ready)throw Error('The uploaded Pages artifact is not registered yet. Retry this workflow.');
+          console.log('Pages artifact metadata is available.');
+          JS
       - name: Deploy
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Retry a transient Pages API failure
+        if: steps.deployment.outcome == 'failure'
+        id: deployment-retry
         uses: actions/deploy-pages@v4
