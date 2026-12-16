@@ -27,7 +27,7 @@ function settingsForm(initial:Partial<Settings>,inherit:boolean){
  addAdvanced('autoplay','Automatic page transitions',node('input',{type:'checkbox',checked:initial.autoplay??state.defaults.autoplay}));
  addAdvanced('interval','Automatic interval (seconds)',node('input',{type:'number',min:3,max:120,value:initial.interval??(inherit?'':state.defaults.interval),placeholder:'Default: '+state.defaults.interval}));
  advanced.append(more,node('p',{class:'small-note'},'Unlisted publications are public through their link. Hiding the download button does not make a PDF private.'));
- const read=()=>{const value:Partial<Settings>={};for(const [key,input]of inputs){const v=input instanceof HTMLInputElement&&input.type==='checkbox'?input.checked:input.value.trim();if(v==='')continue;Object.assign(value,{[key]:['speed','interval'].includes(key)?Number(v):v});}return value;};
+ const read=()=>{const value:Partial<Settings>={};for(const [key,input]of inputs){const v=input instanceof HTMLInputElement&&input.type==='checkbox'?input.checked:input.value.trim();if(v===''||inherit&&typeof v==='boolean'&&v===state.defaults[key])continue;Object.assign(value,{[key]:['speed','interval'].includes(key)?Number(v):v});}return value;};
  return{grid,advanced,read};
 }
 function edit(publication:Publication){
