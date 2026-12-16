@@ -32,7 +32,7 @@ function settingsForm(initial:Partial<Settings>,inherit:boolean){
 }
 function edit(publication:Publication){
  const dialog=node('dialog',{class:'modal'}),form=node('form',{}),title=node('input',{value:publication.title,required:true,maxLength:200}),slug=node('input',{value:publication.slug,required:true,pattern:'[a-z0-9]+(-[a-z0-9]+)*',maxLength:80});
- const published=state.published.publications.some(p=>p.id===publication.id);slug.readOnly=published;
+ const published=publication.everPublished||state.published.publications.some(p=>p.id===publication.id);slug.readOnly=!!published;
  const settings=settingsForm(publication.settings,true),message=node('p',{class:'small-note'});
  form.append(node('h2',{},'Publication settings'),node('div',{class:'form-grid'},field('Title',title),field('Permanent URL name',slug)),settings.grid,settings.advanced,message);
  form.append(node('div',{class:'actions'},button('Cancel','Cancel',()=>dialog.close()),node('button',{type:'submit',class:'primary'},'Save draft')));

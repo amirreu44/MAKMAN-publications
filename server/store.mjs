@@ -36,7 +36,7 @@ export class Store{
   if(body.order){if(!Array.isArray(body.order)||body.order.length!==state.documents.length||new Set(body.order).size!==state.documents.length||body.order.some(id=>!state.documents.some(p=>p.id===id)))throw Error('Invalid document ordering.');state.documents=body.order.map(id=>state.documents.find(p=>p.id===id));}
   if(body.id){const record=state.documents.find(p=>p.id===body.id&&!p.deleted);if(!record)throw Error('Publication not found.');const patch=body.patch??{};
    if(patch.title!==undefined){if(typeof patch.title!=='string'||!patch.title.trim()||patch.title.length>200)throw Error('Title must contain 1–200 characters.');record.title=patch.title.trim();}
-   if(patch.slug!==undefined){const published=await this.published();if(published.publications.some(p=>p.id===record.id)&&patch.slug!==record.slug)throw Error('Published URLs are permanent. Duplicate a publication to use another URL.');checkSlug(patch.slug);if(state.documents.some(p=>p.id!==record.id&&p.slug===patch.slug))throw Error('That URL name is already in use.');record.slug=patch.slug;}
+   if(patch.slug!==undefined){const published=await this.published();if((record.everPublished||published.publications.some(p=>p.id===record.id))&&patch.slug!==record.slug)throw Error('Published URLs are permanent. Duplicate a publication to use another URL.');checkSlug(patch.slug);if(state.documents.some(p=>p.id!==record.id&&p.slug===patch.slug))throw Error('That URL name is already in use.');record.slug=patch.slug;}
    if(patch.settings)record.settings=checkSettings(patch.settings);
   }return this.save(state,body.revision);
  }

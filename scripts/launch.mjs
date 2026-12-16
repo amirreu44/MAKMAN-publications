@@ -1,0 +1,3 @@
+import {createServer}from'../server/index.mjs';import{spawn}from'node:child_process';
+const {server,link}=await createServer();server.on('error',error=>{console.error(error.code==='EADDRINUSE'?'The publications manager is already running on port 4181. Open its existing browser tab.':error.message);process.exitCode=1;});
+server.listen(4181,'127.0.0.1',()=>{console.log('MAKMAN Publications is running. Keep this window open while uploading or publishing.');if(process.platform==='win32'){const open=spawn('rundll32.exe',['url.dll,FileProtocolHandler',link],{windowsHide:true,stdio:'ignore'});open.on('error',()=>console.log('Open the private link in .local/admin-link.txt.'));}else console.log('Open the private link in .local/admin-link.txt.');});

@@ -1,5 +1,5 @@
 export type Settings={animation:'fade'|'slide'|'flip'|'none';speed:number;background:string;navigation:string;download:boolean;listed:boolean;spread:boolean;autoplay:boolean;interval:number;mode:'paged'|'scroll'};
-export type Publication={id:string;slug:string;title:string;filename:string;bytes:number;blob:string;settings:Partial<Settings>;file?:string;deleted?:boolean};
+export type Publication={id:string;slug:string;title:string;filename:string;bytes:number;blob:string;settings:Partial<Settings>;file?:string;deleted?:boolean;everPublished?:boolean};
 export type Catalog={version:number;defaults:Settings;publications:Publication[]};
 export const base=new URL((import.meta as ImportMeta & {env:{BASE_URL:string}}).env.BASE_URL,location.origin).pathname;
 export function node<K extends keyof HTMLElementTagNameMap>(tag:K,props:Record<string,unknown>={},...children:(Node|string|undefined)[]):HTMLElementTagNameMap[K]{const item=document.createElement(tag);for(const [key,value]of Object.entries(props)){if(key==='class')item.className=String(value);else if(key.startsWith('aria-')||key==='role')item.setAttribute(key,String(value));else if(key.startsWith('on'))item.addEventListener(key.slice(2).toLowerCase(),value as EventListener);else Object.assign(item,{[key]:value});}for(const child of children)if(child!==undefined)item.append(child);return item;}

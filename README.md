@@ -20,6 +20,8 @@ Open the link in `.local/admin-link.txt` within ten minutes of starting the mana
 
 The local manager is at http://127.0.0.1:4181/MAKMAN-publications/admin/ after sign-in. The same path on the public website explains that management is local; it cannot administer documents.
 
+On Windows, double-click **Start Publications.cmd** to start the manager and open its private sign-in link automatically. Keep the manager window open while uploading or publishing. If it is already running, continue in its existing browser tab.
+
 On the current Windows machine, npm is available as a portable CLI:
 
 ```powershell

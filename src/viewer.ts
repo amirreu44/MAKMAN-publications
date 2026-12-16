@@ -34,7 +34,7 @@ export class Viewer{
  }
  go(value:number,manual=true){if(!this.pdf||!Number.isFinite(value))return;if(manual)this.paused=true;this.page=Math.max(1,Math.min(this.pdf.numPages,Math.round(value)));this.pageInput.value=String(this.page);if(this.settings.mode==='scroll'){this.frame.querySelector(`[data-page="${this.page}"]`)?.scrollIntoView({block:'start'});this.updateControls();}else void this.render();}
  setZoom(value:number){this.paused=true;this.zoom=Math.min(4,Math.max(.5,value));void this.render();}
- updateControls(){this.previous.disabled=!this.pdf||this.page<=1;this.next.disabled=!this.pdf||this.page>=this.pdf.numPages;this.pageInput.value=String(this.page);this.zoomLabel.textContent=Math.round(this.zoom*100)+'%';this.root.dataset.page=String(this.page);}
+ updateControls(){this.previous.disabled=!this.pdf||this.page<=1;this.next.disabled=!this.pdf||this.page>=this.pdf.numPages;if(document.activeElement!==this.pageInput)this.pageInput.value=String(this.page);this.zoomLabel.textContent=Math.round(this.zoom*100)+'%';this.root.dataset.page=String(this.page);}
  async canvas(pageNumber:number,width:number,height:number,fit=this.fit){
   const pdfPage=await this.pdf!.getPage(pageNumber),natural=pdfPage.getViewport({scale:1});
   const cssScale=Math.max(.05,(fit==='width'?width/natural.width:Math.min(width/natural.width,height/natural.height))*this.zoom);
