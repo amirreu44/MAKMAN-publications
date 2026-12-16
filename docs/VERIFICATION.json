@@ -1,0 +1,177 @@
+{
+  "completedAt": "2026-12-16T13:52:07.113Z",
+  "commit": "19a0212210fa9d3267bba88eb4ca99a9f6d80c28",
+  "publication": {
+    "state": "published",
+    "message": "Published and verified live.",
+    "revision": "19a0212210fa9d3267bba88eb4ca99a9f6d80c28",
+    "url": "https://amirreu44.github.io/MAKMAN-publications/",
+    "deployment": "https://github.com/amirreu44/MAKMAN-publications/actions/runs/49809615053",
+    "checked": 218,
+    "verifiedAt": "2026-12-16T13:38:07.973Z"
+  },
+  "artifactDigest": "5d6d00c70ca1a778b49da5780cc6f185b5dfe5c3c33bc62bebef2a0d93095a4b",
+  "tests": {
+    "service": 8,
+    "browser": {
+      "checkedAt": "2026-12-16T13:36:46.053Z",
+      "viewports": [
+        {
+          "width": 1920,
+          "height": 1080,
+          "original": true,
+          "navigation": true
+        },
+        {
+          "width": 1366,
+          "height": 768,
+          "original": true,
+          "navigation": true
+        },
+        {
+          "width": 768,
+          "height": 1024,
+          "original": true,
+          "navigation": true
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "original": true,
+          "navigation": true
+        }
+      ],
+      "styles": 4,
+      "fixtures": 3,
+      "replacement": true,
+      "fullscreen": true,
+      "thumbnails": true,
+      "scroll": true,
+      "errors": []
+    },
+    "viewer": {
+      "checkedAt": "2026-12-16T13:21:34.516Z",
+      "results": [
+        {
+          "engine": "Chromium",
+          "pages": 22,
+          "keyboard": true,
+          "swipe": true,
+          "fit": true,
+          "zoom": true,
+          "errors": []
+        },
+        {
+          "engine": "WebKit",
+          "pages": 22,
+          "keyboard": true,
+          "swipe": true,
+          "fit": true,
+          "zoom": true,
+          "errors": []
+        },
+        {
+          "reducedMotion": true,
+          "autoplay": true,
+          "manualPause": true,
+          "spreads": true,
+          "errorFallback": true
+        }
+      ]
+    },
+    "live": {
+      "checkedAt": "2026-12-16T13:51:35.677Z",
+      "base": "https://amirreu44.github.io/MAKMAN-publications/",
+      "results": [
+        {
+          "engine": "Chromium",
+          "width": 1920,
+          "pages": 2,
+          "errors": []
+        },
+        {
+          "engine": "Chromium",
+          "width": 1366,
+          "pages": 2,
+          "errors": []
+        },
+        {
+          "engine": "Chromium",
+          "width": 768,
+          "pages": 2,
+          "errors": []
+        },
+        {
+          "originalBytes": 14741963,
+          "sha256": "00e73042d0f20f7ac77eba5c525059cb2707a4c0b2e189936c90c78dc198ca03"
+        },
+        {
+          "engine": "Chromium",
+          "width": 390,
+          "pages": 22,
+          "errors": []
+        },
+        {
+          "directURLs": 3,
+          "stylePreviews": true,
+          "switching": true,
+          "publicAdminReadOnly": true,
+          "draftsNotExposed": true
+        },
+        {
+          "engine": "WebKit",
+          "width": 390,
+          "pages": 22,
+          "errors": []
+        }
+      ]
+    },
+    "defaultsUI": {
+      "inheritancePreserved": true,
+      "publishedURLReadOnly": true
+    }
+  },
+  "audit": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "backup": {
+    "originalSha256": "00e73042d0f20f7ac77eba5c525059cb2707a4c0b2e189936c90c78dc198ca03",
+    "verified": true,
+    "entries": 74
+  },
+  "originalArtistSite": {
+    "head": "1cec452a3b9f0f186275d85a2e855850205712d0",
+    "workingTreeUnchanged": true
+  },
+  "draftsTracked": false,
+  "publications": [
+    {
+      "title": "Portfolio 2026",
+      "slug": "portfolio-2026",
+      "listed": true
+    },
+    {
+      "title": "Portfolio 2026 · Slide preview",
+      "slug": "portfolio-2026-slide",
+      "listed": false
+    },
+    {
+      "title": "Portfolio 2026 · Page Flip preview",
+      "slug": "portfolio-2026-book",
+      "listed": false
+    }
+  ],
+  "limitations": {
+    "administration": "Local computer only; public site is read-only",
+    "fileMiB": 95,
+    "libraryMiB": 850,
+    "unlisted": "Public, not private",
+    "cloudflare": "Not configured; 25 MiB per asset",
+    "originals": "Never compressed; old public Git history cannot be recalled"
+  }
+}
