@@ -1,1 +1,56 @@
-{"version":1,"defaults":{"animation":"fade","speed":420,"background":"#dfded8","navigation":"#eeeeea","download":true,"listed":true,"spread":false,"autoplay":false,"interval":8,"mode":"paged"},"publications":[]}
+{
+  "version": 1797427385825,
+  "defaults": {
+    "animation": "fade",
+    "speed": 420,
+    "background": "#dfded8",
+    "navigation": "#eeeeea",
+    "download": true,
+    "listed": true,
+    "spread": false,
+    "autoplay": false,
+    "interval": 8,
+    "mode": "paged"
+  },
+  "publications": [
+    {
+      "id": "e701535d-6147-43fd-bb06-9540fc4ececf",
+      "slug": "portfolio-2026",
+      "title": "Portfolio 2026",
+      "filename": "Portfolio 2026.pdf",
+      "bytes": 14741963,
+      "blob": "00e73042d0f20f7ac77eba5c525059cb2707a4c0b2e189936c90c78dc198ca03.pdf",
+      "settings": {},
+      "createdAt": "2026-12-16T13:09:29.437Z",
+      "file": "media/00e73042d0f20f7ac77eba5c525059cb2707a4c0b2e189936c90c78dc198ca03.pdf"
+    },
+    {
+      "id": "6b18a2b6-a3df-483d-9aca-a94a5c1d9382",
+      "slug": "portfolio-2026-slide",
+      "title": "Portfolio 2026 · Slide preview",
+      "filename": "Portfolio 2026 · Slide preview.pdf",
+      "bytes": 14741963,
+      "blob": "00e73042d0f20f7ac77eba5c525059cb2707a4c0b2e189936c90c78dc198ca03.pdf",
+      "settings": {
+        "animation": "slide",
+        "listed": false
+      },
+      "createdAt": "2026-12-16T13:16:21.495Z",
+      "file": "media/00e73042d0f20f7ac77eba5c525059cb2707a4c0b2e189936c90c78dc198ca03.pdf"
+    },
+    {
+      "id": "3518427a-d8b3-42c2-b6c4-d1be1b7ad8e0",
+      "slug": "portfolio-2026-book",
+      "title": "Portfolio 2026 · Page Flip preview",
+      "filename": "Portfolio 2026 · Page Flip preview.pdf",
+      "bytes": 14741963,
+      "blob": "00e73042d0f20f7ac77eba5c525059cb2707a4c0b2e189936c90c78dc198ca03.pdf",
+      "settings": {
+        "animation": "flip",
+        "listed": false
+      },
+      "createdAt": "2026-12-16T13:16:21.520Z",
+      "file": "media/00e73042d0f20f7ac77eba5c525059cb2707a4c0b2e189936c90c78dc198ca03.pdf"
+    }
+  ]
+}
