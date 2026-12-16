@@ -1,5 +1,5 @@
 {
-  "version": 1797429536044,
+  "version": 1797429679813,
   "defaults": {
     "animation": "fade",
     "speed": 420,
@@ -22,6 +22,21 @@
       "blob": "00e73042d0f20f7ac77eba5c525059cb2707a4c0b2e189936c90c78dc198ca03.pdf",
       "settings": {},
       "createdAt": "2026-12-16T13:09:29.437Z",
+      "everPublished": true,
+      "file": "media/00e73042d0f20f7ac77eba5c525059cb2707a4c0b2e189936c90c78dc198ca03.pdf"
+    },
+    {
+      "id": "6b18a2b6-a3df-483d-9aca-a94a5c1d9382",
+      "slug": "portfolio-2026-slide",
+      "title": "Portfolio 2026 · Slide preview",
+      "filename": "Portfolio 2026 · Slide preview.pdf",
+      "bytes": 14741963,
+      "blob": "00e73042d0f20f7ac77eba5c525059cb2707a4c0b2e189936c90c78dc198ca03.pdf",
+      "settings": {
+        "animation": "flip",
+        "listed": false
+      },
+      "createdAt": "2026-12-16T13:16:21.495Z",
       "everPublished": true,
       "file": "media/00e73042d0f20f7ac77eba5c525059cb2707a4c0b2e189936c90c78dc198ca03.pdf"
     }
